@@ -44,8 +44,4 @@
 
 ### Contributions
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AleH14/AleH14/output/github-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AleH14/AleH14/output/github-snake.svg">
-  <img alt="A snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/AleH14/AleH14/output/github-snake.svg" width="100%">
-</picture>
+<img src="https://raw.githubusercontent.com/AleH14/AleH14/output/contribution-builder.svg" width="100%" alt="A pixel-art construction worker building my GitHub contribution calendar, week by week">
