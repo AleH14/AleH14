@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="t d">
+  <title id="t">Hi, I'm Alejandro</title>
+  <desc id="d">An animated git diff: the line print('Hello World') is typed, struck out and replaced by: Hi, I'm Alejandro. I build AI tools, desktop apps and web software, and I refactor code until it reads cleanly. Then all checks pass.</desc>
+  <style>
+    :root { --bg:#f6f8fa; --edge:#d0d7de; --ink:#1f2328; --mute:#656d76;
+            --del:#cf222e; --delbg:#ffebe9; --add:#1a7f37; --addbg:#dafbe1; --hunk:#ddf4ff; --hunkink:#0969da; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --edge:#30363d; --ink:#e6edf3; --mute:#7d8590;
+              --del:#ff7b72; --delbg:#3c1618; --add:#3fb950; --addbg:#12261e; --hunk:#121d2f; --hunkink:#58a6ff; }
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace; }
+    .sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+    .frame { fill: var(--bg); stroke: var(--edge); }
+    .bar { fill: var(--edge); opacity: .35; }
+    .dot { fill: var(--edge); }
+    .file { fill: var(--ink); font-size: 14px; font-weight: 600; }
+    .meta { fill: var(--mute); font-size: 13px; }
+    .hunk { fill: var(--hunk); }
+    .hunktxt { fill: var(--hunkink); font-size: 13px; }
+    .gut { fill: var(--mute); font-size: 13px; }
+    .delbg { fill: var(--delbg); }
+    .addbg { fill: var(--addbg); }
+    .delsign { fill: var(--del); font-size: 18px; }
+    .addsign { fill: var(--add); font-size: 18px; }
+    .old { fill: var(--del); font-size: 18px; }
+    .strike { stroke: var(--del); stroke-width: 2; stroke-dasharray: 230; }
+    .name { fill: var(--ink); font-size: 46px; font-weight: 700; letter-spacing: -1px; }
+    .line { fill: var(--ink); font-size: 18px; }
+    .caret { fill: var(--ink); }
+    .ok { fill: var(--add); font-size: 13px; font-weight: 600; }
+    .stat-add { fill: var(--add); font-size: 13px; font-weight: 600; }
+    .stat-del { fill: var(--del); font-size: 13px; font-weight: 600; }
+
+    /* One 12s loop: type the old line, strike it, type the new lines, pass checks, fade, repeat. */
+    .cycle, .oldtxt, .strike, .a1, .a2, .a3, .c1, .c2, .pass, .stats, .added, .g2, .g3 {
+      animation-duration: 12s; animation-iteration-count: infinite; animation-fill-mode: both;
+    }
+    .cycle  { animation-name: cycle; }
+    .oldtxt { animation-name: t-old; }
+    .strike { animation-name: strike; }
+    .a1     { animation-name: t-name; }
+    .a2     { animation-name: t-l2; }
+    .a3     { animation-name: t-l3; }
+    .c1     { animation-name: caret1; }
+    .c2     { animation-name: caret2; }
+    .pass   { animation-name: pass; }
+    .stats  { animation-name: pass; }
+    .added  { animation-name: show-added; }
+    .g2     { animation-name: show-g2; }
+    .g3     { animation-name: show-g3; }
+
+    @keyframes cycle  { 0%, 90% { opacity: 1; } 97% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t-old  { 0%, 3% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(20, end); } 13%, 100% { clip-path: inset(0 0 0 0); } }
+    @keyframes strike { 0%, 16% { stroke-dashoffset: 230; animation-timing-function: ease-out; } 21%, 100% { stroke-dashoffset: 0; } }
+    @keyframes t-name { 0%, 23% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.2,.7,.2,1); } 30%, 100% { clip-path: inset(0 0 0 0); } }
+    @keyframes t-l2   { 0%, 32% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(48, end); } 48%, 100% { clip-path: inset(0 0 0 0); } }
+    @keyframes t-l3   { 0%, 49% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(43, end); } 63%, 100% { clip-path: inset(0 0 0 0); } }
+    /* caret on the old line: blinks while waiting, rides along while typing would need JS, so it sits at the end once typed */
+    @keyframes caret1 { 0%, 13% { opacity: 0; } 13.1%, 15% { opacity: 1; } 15.1%, 100% { opacity: 0; } }
+    @keyframes caret2 {
+      0%, 63% { opacity: 0; }
+      63.1%, 67% { opacity: 1; } 67.1%, 71% { opacity: 0; } 71.1%, 75% { opacity: 1; } 75.1%, 79% { opacity: 0; }
+      79.1%, 83% { opacity: 1; } 83.1%, 87% { opacity: 0; } 87.1%, 91% { opacity: 1; } 91.1%, 100% { opacity: 0; }
+    }
+    @keyframes show-added { 0%, 20% { opacity: 0; } 22.5%, 100% { opacity: 1; } }
+    @keyframes show-g2 { 0%, 31% { opacity: 0; } 32%, 100% { opacity: 1; } }
+    @keyframes show-g3 { 0%, 48% { opacity: 0; } 49%, 100% { opacity: 1; } }
+    @keyframes pass   { 0%, 66% { opacity: 0; transform: translateY(4px); } 70%, 100% { opacity: 1; transform: none; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cycle, .oldtxt, .strike, .a1, .a2, .a3, .c1, .c2, .pass, .stats, .added, .g2, .g3 { animation: none; }
+      .strike { stroke-dashoffset: 0; }
+      .c1, .c2 { opacity: 0; }
+    }
+  </style>
+
+  <rect class="frame" x="0.5" y="0.5" width="899" height="299" rx="10"/>
+  <path class="bar" d="M1 11 a10 10 0 0 1 10 -10 h878 a10 10 0 0 1 10 10 v33 h-898 z"/>
+  <circle class="dot" cx="22" cy="23" r="5"/><circle class="dot" cx="40" cy="23" r="5"/><circle class="dot" cx="58" cy="23" r="5"/>
+  <text class="mono file" x="78" y="28">README.md</text>
+  <text class="mono meta" x="876" y="28" text-anchor="end">refactor: introduce myself</text>
+
+  <rect class="hunk" x="1" y="44" width="898" height="30"/>
+  <text class="mono hunktxt" x="24" y="64">@@ -1 +1,3 @@</text>
+
+  <g class="cycle">
+    <g class="stats">
+      <text class="mono stat-add" x="808" y="64" text-anchor="end">+3</text>
+      <text class="mono stat-del" x="840" y="64" text-anchor="end">−1</text>
+    </g>
+
+    <!-- removed line -->
+    <rect class="delbg" x="1" y="74" width="898" height="42"/>
+    <text class="mono gut" x="24" y="101">1</text>
+    <text class="mono delsign" x="76" y="101">-</text>
+    <text class="mono old oldtxt" x="104" y="101">print('Hello World')</text>
+    <rect class="caret c1" x="324" y="84" width="2" height="22" style="fill: var(--del)"/>
+    <line class="strike" x1="102" y1="95" x2="324" y2="95"/>
+
+    <!-- added lines -->
+    <g class="added">
+    <path class="addbg" d="M1 116 h898 v173 a10 10 0 0 1 -10 10 h-878 a10 10 0 0 1 -10 -10 z"/>
+    <text class="mono gut" x="44" y="176">1</text>
+    <text class="mono addsign" x="76" y="176">+</text>
+    </g>
+    <text class="sans name a1" x="104" y="178">Hi, I'm Alejandro.</text>
+
+    <g class="g2"><text class="mono gut" x="44" y="228">2</text>
+    <text class="mono addsign" x="76" y="228">+</text></g>
+    <text class="mono line a2" x="104" y="228">I build AI tools, desktop apps and web software,</text>
+
+    <g class="g3"><text class="mono gut" x="44" y="266">3</text>
+    <text class="mono addsign" x="76" y="266">+</text></g>
+    <text class="mono line a3" x="104" y="266">and I refactor code until it reads cleanly.</text>
+    <rect class="caret c2" x="572" y="250" width="10" height="21"/>
+
+    <g class="pass">
+      <circle cx="728" cy="279" r="7" style="fill: var(--add)"/>
+      <path d="M724.5 279 l2.5 2.5 l4.5 -5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="mono ok" x="742" y="284">checks passed</text>
+    </g>
+  </g>
+</svg>
