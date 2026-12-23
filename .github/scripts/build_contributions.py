@@ -1,4 +1,4 @@
-"""Render the GitHub contribution calendar as an animated SVG of a worker building it.
+"""Draw the GitHub contribution calendar as a wall that the builder puts up block by block.
 
 Usage: GITHUB_TOKEN=... python build_contributions.py <login> <output.svg>
 Uses only the standard library.
@@ -8,6 +8,11 @@ import json
 import os
 import sys
 import urllib.request
+
+from blueprint import (
+    BUILDER_CSS, CELL, DAYS, LEFT, PANEL, PITCH, REST, RIGHT, START, WIDTH,
+    block, floor, lettering, lettering_width, reached, walker, waver,
+)
 
 QUERY = """
 query($login: String!) {
@@ -23,12 +28,15 @@ query($login: String!) {
 """
 
 LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+RAMP = ("#5B76CC", "#8AA0E8", "#BAC8F9", "#F5F7FF")     # from a little to a lot
+EMPTY = 'fill="#fff" fill-opacity=".08"'
 
-CELL, GAP = 11, 3
-PITCH = CELL + GAP
-LEFT, TOP = 34, 30          # grid origin (room for weekday and month labels)
-DURATION = 16               # seconds per loop
-WALK_START, WALK_END = 6.0, 80.0   # % of the loop the worker spends crossing the grid
+SHEET, TOP = 240, 42                # height of the drawing and first row of the wall
+GROUND = TOP + DAYS * PITCH + 40
+
+# One loop, in seconds: walk and build, leave the finished wall up, clear it, start again.
+LOOP, SETS_OFF, WALK, CLEARS = 26, 1, 9, 24.6
+DONE = SETS_OFF + WALK
 
 
 def fetch(login, token):
@@ -45,120 +53,80 @@ def fetch(login, token):
     return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
 
 
-def column_start(col, cols):
-    """Percent of the loop at which the worker reaches column `col`."""
-    span = WALK_END - WALK_START
-    return WALK_START + span * (col + 0.5) / cols
+def at(seconds):
+    """A moment of the loop as a keyframe percentage."""
+    return f"{100 * seconds / LOOP:.2f}%"
 
 
-def worker():
-    """A small pixel-art builder, 2px per pixel, facing right. Origin = feet centre."""
-    px = lambda x, y, w, h, cls: f'<rect x="{x*2}" y="{y*2}" width="{w*2}" height="{h*2}" class="{cls}"/>'
-    body = "".join([
-        px(-3, -17, 7, 2, "w-hat"), px(-4, -15, 9, 1, "w-hat"),           # hard hat with brim
-        px(-3, -14, 6, 4, "w-skin"), px(1, -13, 1, 1, "w-ink"),           # face and eye
-        px(-3, -10, 6, 5, "w-vest"), px(-3, -8, 6, 1, "w-stripe"),         # safety vest
-    ])
-    legs_a = px(-3, -5, 2, 5, "w-pants") + px(1, -5, 2, 4, "w-pants") + px(1, -1, 2, 1, "w-ink")
-    legs_b = px(-3, -5, 2, 4, "w-pants") + px(1, -5, 2, 5, "w-pants") + px(-3, -1, 2, 1, "w-ink")
-    arm = (
-        f'<g class="w-arm">'
-        + px(2, -9, 3, 1, "w-vest")           # sleeve, held forward
-        + px(5, -9, 1, 1, "w-skin")           # hand
-        + px(5, -13, 1, 4, "w-handle")        # hammer handle
-        + px(4, -15, 3, 2, "w-head")          # hammer head
-        + "</g>"
-    )
-    brick = px(-6, -9, 3, 2, "w-brick")       # brick tucked under the back arm
-    return (
-        '<g class="w-bob">'
-        + f'<g class="legs-a">{legs_a}</g><g class="legs-b">{legs_b}</g>'
-        + brick + body + arm
-        + "</g>"
-    )
-
-
-def build(cal):
-    weeks = cal["weeks"]
-    cols = len(weeks)
-    width = LEFT + cols * PITCH + 20
-    ground = TOP + 7 * PITCH + 34
-    height = ground + 30
-
-    css_cols, cells, months = [], [], []
-    last_month = None
-    for c, week in enumerate(weeks):
-        start = column_start(c, cols)
-        css_cols.append(
-            f"@keyframes k{c}{{0%,{start:.2f}%{{opacity:0;transform:translateY(-8px)}}"
-            f"{start + 1.4:.2f}%,93%{{opacity:1;transform:none}}98%,100%{{opacity:0;transform:none}}}}"
-            f".k{c}{{animation-name:k{c}}}"
-        )
+def months(weeks):
+    """The month names above the wall, as (column, name). Skips a month too short for its name."""
+    found, current = [], None
+    for col, week in enumerate(weeks):
         first = datetime.date.fromisoformat(week["contributionDays"][0]["date"])
-        if first.month != last_month and c < cols - 2:
-            if last_month is not None or first.day <= 7:
-                months.append(f'<text class="lbl" x="{LEFT + c * PITCH}" y="{TOP - 9}">{first.strftime("%b")}</text>')
-            last_month = first.month
-        for day in week["contributionDays"]:
-            r = day["weekday"]
-            level = LEVELS.get(day["contributionLevel"], 0)
-            x, y = LEFT + c * PITCH, TOP + r * PITCH
-            # every cell has a faint blueprint; built cells stack from the bottom row up
-            cells.append(f'<rect class="plan" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2"/>')
-            if level:
-                cells.append(f'<rect class="blk L{level} k{c} r{6 - r}" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2"/>')
+        if first.month != current and col < len(weeks) - 2:
+            if current is not None or first.day <= 7:
+                found.append((col, first.strftime("%b")))
+            current = first.month
+    return found
 
-    days = "".join(
-        f'<text class="lbl" x="{LEFT - 8}" y="{TOP + r * PITCH + 9}" text-anchor="end">{name}</text>'
-        for r, name in ((1, "Mon"), (3, "Wed"), (5, "Fri"))
+
+def key(y):
+    """The colour key, ending flush with the right edge of the wall."""
+    left = RIGHT - lettering_width("more", 13) - 9 - (5 * PITCH - (PITCH - CELL))
+    fills = [EMPTY] + [f'fill="{colour}"' for colour in RAMP]
+    blocks = "".join(
+        f'<rect x="{left + i * PITCH:.1f}" y="{y - 10}" width="{CELL}" height="{CELL}" rx="2" {fill}/>'
+        for i, fill in enumerate(fills)
     )
-    total = cal["totalContributions"]
-    x0 = LEFT - 14
-    x1 = LEFT + (cols - 1) * PITCH + CELL / 2
+    return lettering("less", left - 9, y, 13, "m", "end") + blocks + lettering("more", RIGHT, y, 13, "m", "end")
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="t d">
-<title id="t">{total} contributions in the last year</title>
-<desc id="d">A small construction worker walks across my GitHub contribution calendar, building each week's contributions brick by brick.</desc>
-<style>
-:root{{--bg:#ffffff;--ink:#1f2328;--mute:#656d76;--plan:#ebedf0;--ground:#d0d7de;
---l1:#9be9a8;--l2:#40c463;--l3:#30a14e;--l4:#216e39;
---hat:#f2b705;--skin:#e0a77a;--vest:#f26b1d;--stripe:#fff3c4;--pants:#2f4a7a;--handle:#8a5a2b;--head:#57606a;--brick:#40c463}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#0d1117;--ink:#e6edf3;--mute:#7d8590;--plan:#161b22;--ground:#30363d;
---l1:#0e4429;--l2:#006d32;--l3:#26a641;--l4:#39d353;--stripe:#ffe9a8;--head:#8b949e;--brick:#26a641}}}}
-.bg{{fill:var(--bg)}}
-.lbl{{fill:var(--mute);font:11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
-.total{{fill:var(--ink);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
-.plan{{fill:var(--plan)}}
-.ground{{stroke:var(--ground);stroke-width:2;stroke-dasharray:6 5}}
-.L1{{fill:var(--l1)}}.L2{{fill:var(--l2)}}.L3{{fill:var(--l3)}}.L4{{fill:var(--l4)}}
-.blk{{animation-duration:{DURATION}s;animation-iteration-count:infinite;animation-fill-mode:both;animation-timing-function:cubic-bezier(.3,1.6,.5,1);transform-box:fill-box}}
-.r1{{animation-delay:.05s}}.r2{{animation-delay:.1s}}.r3{{animation-delay:.15s}}.r4{{animation-delay:.2s}}.r5{{animation-delay:.25s}}.r6{{animation-delay:.3s}}
-{"".join(css_cols)}
-.w-hat{{fill:var(--hat)}}.w-skin{{fill:var(--skin)}}.w-vest{{fill:var(--vest)}}.w-stripe{{fill:var(--stripe)}}
-.w-pants{{fill:var(--pants)}}.w-ink{{fill:#24292f}}.w-handle{{fill:var(--handle)}}.w-head{{fill:var(--head)}}.w-brick{{fill:var(--brick)}}
-.walker{{animation:walk {DURATION}s linear infinite both}}
-@keyframes walk{{0%{{transform:translate({x0}px,{ground}px);opacity:0}}3%{{opacity:1}}
-{WALK_START}%{{transform:translate({x0}px,{ground}px)}}{WALK_END}%{{transform:translate({x1:.1f}px,{ground}px)}}
-93%{{transform:translate({x1:.1f}px,{ground}px);opacity:1}}98%,100%{{transform:translate({x1:.1f}px,{ground}px);opacity:0}}}}
-.legs-a{{animation:legA .36s steps(1) infinite}}.legs-b{{animation:legB .36s steps(1) infinite}}
-@keyframes legA{{0%{{opacity:1}}50%{{opacity:0}}}}@keyframes legB{{0%{{opacity:0}}50%{{opacity:1}}}}
-.w-bob{{animation:bob .36s steps(1) infinite}}@keyframes bob{{0%{{transform:none}}50%{{transform:translateY(-2px)}}}}
-.w-arm{{transform-origin:4px -17px;animation:hammer .36s ease-in-out infinite}}
-@keyframes hammer{{0%,100%{{transform:rotate(-20deg)}}50%{{transform:rotate(55deg)}}}}
-.done{{animation:done {DURATION}s ease-out infinite both}}
-@keyframes done{{0%,81%{{opacity:0;transform:translateY(4px)}}85%,93%{{opacity:1;transform:none}}98%,100%{{opacity:0}}}}
-@media (prefers-reduced-motion:reduce){{
-.blk,.walker,.legs-a,.legs-b,.w-bob,.w-arm,.done{{animation:none}}
-.legs-b{{opacity:0}}
-.walker{{transform:translate({x1:.1f}px,{ground}px)}}
-}}
-</style>
-<rect class="bg" width="100%" height="100%" rx="10"/>
-{"".join(months)}{days}
-{"".join(cells)}
-<line class="ground" x1="{LEFT - 20}" y1="{ground + 1}" x2="{width - 14}" y2="{ground + 1}"/>
-<g class="walker">{worker()}</g>
-<text class="total done" x="{LEFT}" y="{ground - 12}">{total:,} contributions built in the last year</text>
+
+def css(columns):
+    swings = "".join(f"{at(DONE + 0.3 + 0.45 * i)}{{transform:rotate({24 * (i % 2)}deg)}}" for i in range(7))
+    drops = "".join(
+        f".c{col}{{animation-name:c{col}}}@keyframes c{col}{{0%,{at(lands)}{{opacity:0;transform:translateY(-8px)}}"
+        f"{at(lands + 0.4)},{at(CLEARS)}{{opacity:1;transform:none}}{at(CLEARS + 0.8)},to{{opacity:0;transform:none}}}}"
+        for col, lands in ((col, SETS_OFF + WALK * reached(col)) for col in range(columns))
+    )
+    delays = "".join(f".r{i}{{animation-delay:{0.05 * i:.2f}s}}" for i in range(1, DAYS))
+    return f"""{BUILDER_CSS}
+.laid{{animation:{LOOP}s cubic-bezier(.3,1.6,.5,1) infinite both}}{delays}
+{drops}
+.walk{{visibility:hidden;animation:walk {LOOP}s linear infinite}}
+@keyframes walk{{0%,{at(SETS_OFF)}{{visibility:visible;transform:translateX({START}px)}}
+{at(DONE)}{{visibility:visible;transform:translateX({REST}px)}}{at(DONE + 0.01)},to{{visibility:hidden;transform:translateX({REST}px)}}}}
+.rest{{animation:rest {LOOP}s linear infinite}}
+@keyframes rest{{0%,{at(DONE)}{{visibility:hidden}}{at(DONE + 0.01)},to{{visibility:visible}}}}
+.hello{{transform-origin:10px -17px;animation:hello {LOOP}s ease-in-out infinite}}
+@keyframes hello{{{swings}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
+"""
+
+
+def build(calendar):
+    weeks, total = calendar["weeks"], f'{calendar["totalContributions"]:,} contributions'
+    wall = []
+    for col, week in enumerate(weeks):
+        for day in week["contributionDays"]:
+            row, level = day["weekday"], LEVELS.get(day["contributionLevel"], 0)
+            wall.append(block(col, row, TOP, f'class="day" {EMPTY}'))
+            if level:
+                wall.append(block(col, row, TOP, f'class="laid c{col} r{DAYS - 1 - row}" fill="{RAMP[level - 1]}"'))
+    names = "".join(lettering(name, LEFT + col * PITCH, TOP - 11, 13, "m") for col, name in months(weeks))
+    weekdays = "".join(
+        lettering(name, LEFT - 10, TOP + row * PITCH + 10, 13, "m", "end") for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri"))
+    )
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{SHEET}" viewBox="0 0 {WIDTH} {SHEET}" role="img" aria-labelledby="t d">
+<title id="t">{total} in the last year</title>
+<desc id="d">A pixel-art builder walks along my GitHub contribution calendar and lays one block for every active day.</desc>
+<style>{css(len(weeks))}</style>
+<rect width="{WIDTH}" height="{SHEET}" rx="6" fill="{PANEL}"/>
+{names}{weekdays}
+{"".join(wall)}
+{floor(GROUND, "m", 2)}
+<g transform="translate(0 {GROUND})"><g class="walk">{walker()}</g><g class="rest"><g transform="translate({REST} 0)">{waver()}</g></g></g>
+{lettering(f"{total} built in the last year", LEFT, GROUND + 37, 22)}
+{key(GROUND + 36)}
 </svg>
 '''
 

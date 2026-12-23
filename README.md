@@ -1,47 +1,102 @@
-  <div align="center">
-<h2> 𝐇𝐞𝐥𝐥𝐨 𝐭𝐡𝐞𝐫𝐞, 𝐟𝐞𝐥𝐥𝐨𝐰 <𝚍𝚎𝚟𝚎𝚕𝚘𝚙𝚎𝚛𝚜/> <img src="https://github.com/ABSphreak/ABSphreak/blob/master/gifs/Hi.gif" width="30px"></h2>
-</div>
-  <p align="left">Hello! I'm a future Computer Science Engineer passionate about creating innovative solutions through artificial intelligence, desktop application development, web development, and code refactoring. I'm motivated to work on diverse projects that are not only functional but also powered by well-structured and clean code. My dream is to actively contribute to the tech community and open source projects 🔥</p>
+<img src="assets/header.svg" width="100%" alt="Alejandro Hernández, Computer Science Engineer, El Salvador. Two pixel-art builders lay the blocks that spell the name.">
 
-<p align="center">
-<a href="https://github.com/DenverCoder1/readme-typing-svg"><img src="https://readme-typing-svg.herokuapp.com?font=Time+New+Roman&color=%4bff02&size=25&center=true&vCenter=true&width=600&height=100&lines=print('Hello+World');Computer+Science+Student;Creative+solutions;Git+init"></a>
+## Hi, I'm Alejandro
+
+I'm a Computer Science Engineer from El Salvador. I build software for everyday places, like a kitchen, a school library or a pharmacy. I also study artificial intelligence, to find out when it understands what it sees and when it is only taking a shortcut.
+
+I'm looking for people to work with on artificial intelligence projects. If that sounds like you, say hello on [LinkedIn](https://www.linkedin.com/in/alejandro-javier-hernandez-orellana-0b43b0304/). My researcher profile is on [ORCID](https://orcid.org/0009-0001-5822-4272).
+
+## What I've built
+
+<table>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/NutriVision"><img src="assets/projects/nutrivision.svg" width="72" alt="Apple in a camera frame"></a></td>
+<td><b><a href="https://github.com/AleH14/NutriVision">NutriVision</a></b><br>
+Take a photo of your meal and see its calories and nutrients. The Android app also keeps track of what you eat each day.<br>
+<sub>Team project. Kotlin, Node.js, MongoDB, OpenAI</sub></td>
+</tr>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/xai-dark-matter-localization"><img src="assets/projects/galaxy.svg" width="72" alt="Spiral galaxy"></a></td>
+<td><b><a href="https://github.com/AleH14/xai-dark-matter-localization">Does AI really see a galaxy?</a></b><br>
+I taught an AI to sort simulated galaxies by the mass around them, then tested what it was looking at. When every galaxy was drawn at the same scale, its score fell by half. Much of its skill came from how the pictures were drawn, not from the galaxies.<br>
+<sub>Python, PyTorch</sub></td>
+</tr>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/biblioteca-arrupe-frontend"><img src="assets/projects/library.svg" width="72" alt="Shelf of books"></a></td>
+<td><b><a href="https://github.com/AleH14/biblioteca-arrupe-frontend">Biblioteca Arrupe</a></b><br>
+A digital library for Colegio Arrupe, a school. Readers search by title, author or category, and the library keeps track of loans and returns.<br>
+<sub>Team project. Next.js, Node.js, MongoDB, Docker</sub></td>
+</tr>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/caryvil-dps"><img src="assets/projects/medicine.svg" width="72" alt="Medicine capsule"></a></td>
+<td><b><a href="https://github.com/AleH14/caryvil-dps">Caryvil</a></b><br>
+A pharmacy in your phone. Search for a medicine, add it to your cart and track the order.<br>
+<sub>Team project. React Native, Node.js, MongoDB</sub></td>
+</tr>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/SecureFlow_FH"><img src="assets/projects/shield.svg" width="72" alt="Shield with a keyhole"></a></td>
+<td><b><a href="https://github.com/AleH14/SecureFlow_FH">SecureFlow</a></b><br>
+Helps an organization protect its information. Every important asset is on record, and no change goes through until it has been requested, approved and logged.<br>
+<sub>Team project. Next.js, Node.js, MongoDB</sub></td>
+</tr>
+<tr>
+<td width="72"><a href="https://github.com/AleH14/ai-dev-toolkit"><img src="assets/projects/toolkit.svg" width="72" alt="Toolbox"></a></td>
+<td><b><a href="https://github.com/AleH14/ai-dev-toolkit">AI Dev Toolkit</a></b><br>
+AI coding assistants each want their instructions in a different place. Write your rules once, and this tool sets up five of them: Copilot, Claude Code, Codex, Antigravity and Devin.<br>
+<sub>Python</sub></td>
+</tr>
+</table>
+
+## My toolbox
+
+**Artificial intelligence and data**
+
+<p>
+<img src="assets/tools/python.svg" height="30" alt="Python">
+<img src="assets/tools/pytorch.svg" height="30" alt="PyTorch">
+<img src="assets/tools/tensorflow.svg" height="30" alt="TensorFlow">
+<img src="assets/tools/scikitlearn.svg" height="30" alt="scikit-learn">
+<img src="assets/tools/opencv.svg" height="30" alt="OpenCV">
+<img src="assets/tools/pandas.svg" height="30" alt="pandas">
 </p>
-<h3> Here's some fun facts about me: </h3>
--🔭 I am currently working on AI projects<br>
-- 🌱 I have a lot of time developing creative solutions<br>
-- 👯 I am looking to collaborate on Machine Learning and Deep Learning projects<br>
-- 💬 Ask me about programming or Machine Learning
 
-<h2> Skills <img src = "https://media2.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif?cid=ecf05e47a0n3gi1bfqntqmob8g9aid1oyj2wr3ds3mg700bl&rid=giphy.gif" width = 32px> </h2>
-<h3 align="left">Languages and Tools:</h3>
-<p align="left">
-<img src="https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="android"/>
-<img src="https://img.shields.io/badge/Arduino-00979D?style=flat-square&logo=arduino&logoColor=white" alt="arduino"/>
-<img src="https://img.shields.io/badge/Bootstrap-563D7C?style=flat-square&logo=bootstrap&logoColor=white" alt="bootstrap"/>
-<img src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=c%2B%2B&logoColor=white" alt="cplusplus"/>
-<img src="https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white" alt="csharp"/>
-<img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" alt="css3"/>
-<img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white" alt="git"/>
-<img src="https://img.shields.io/badge/HTML5-E34C26?style=flat-square&logo=html5&logoColor=white" alt="html5"/>
-<img src="https://img.shields.io/badge/Java-007396?style=flat-square&logo=java&logoColor=white" alt="java"/>
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="javascript"/>
-<img src="https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="linux"/>
-<img src="https://img.shields.io/badge/MATLAB-0076A8?style=flat-square&logo=mathworks&logoColor=white" alt="matlab"/>
-<img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="mysql"/>
-<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white" alt="nodejs"/>
-<img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="opencv"/>
-<img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white" alt="pandas"/>
-<img src="https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white" alt="php"/>
-<img src="https://img.shields.io/badge/PostgreSQL-336791?style=flat-square&logo=postgresql&logoColor=white" alt="postgresql"/>
-<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="python"/>
-<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="pytorch"/>
-<img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="react"/>
-<img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white" alt="scikitlearn"/>
-<img src="https://img.shields.io/badge/Seaborn-3776AB?style=flat-square&logo=python&logoColor=white" alt="seaborn"/>
-<img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="sqlite"/>
-<img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="tensorflow"/>
+**Websites**
+
+<p>
+<img src="assets/tools/javascript.svg" height="30" alt="JavaScript">
+<img src="assets/tools/typescript.svg" height="30" alt="TypeScript">
+<img src="assets/tools/react.svg" height="30" alt="React">
+<img src="assets/tools/nextdotjs.svg" height="30" alt="Next.js">
+<img src="assets/tools/nodedotjs.svg" height="30" alt="Node.js">
 </p>
 
-### Contributions
+**Phone and desktop apps**
 
-<img src="https://raw.githubusercontent.com/AleH14/AleH14/output/contribution-builder.svg" width="100%" alt="A pixel-art construction worker building my GitHub contribution calendar, week by week">
+<p>
+<img src="assets/tools/kotlin.svg" height="30" alt="Kotlin">
+<img src="assets/tools/android.svg" height="30" alt="Android">
+<img src="assets/tools/dotnet.svg" height="30" alt="C#">
+<img src="assets/tools/openjdk.svg" height="30" alt="Java">
+<img src="assets/tools/cplusplus.svg" height="30" alt="C++">
+</p>
+
+**Databases and everyday tools**
+
+<p>
+<img src="assets/tools/postgresql.svg" height="30" alt="PostgreSQL">
+<img src="assets/tools/mysql.svg" height="30" alt="MySQL">
+<img src="assets/tools/mongodb.svg" height="30" alt="MongoDB">
+<img src="assets/tools/docker.svg" height="30" alt="Docker">
+<img src="assets/tools/linux.svg" height="30" alt="Linux">
+<img src="assets/tools/git.svg" height="30" alt="Git">
+</p>
+
+I've also worked with HTML, CSS, Bootstrap, PHP, SQLite, Seaborn, MATLAB and Arduino.
+
+## My last year on GitHub
+
+GitHub is where my code lives. Each block is a day, and the brighter it is, the more I contributed.
+
+<img src="https://raw.githubusercontent.com/AleH14/AleH14/output/contribution-builder.svg" width="100%" alt="A pixel-art builder lays one block for every active day of my last year on GitHub">
+
+The picture redraws itself twice a day. The letters at the top of this page are made of the same blocks, and by pure coincidence my first name and my surname are each 53 wide and 7 tall, exactly the size of one year.
