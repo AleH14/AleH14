@@ -1,16 +1,16 @@
-"""Draw the still art of the profile: the header, the project icons and the tool plates.
+"""Draw the still art of the profile: the header, the section titles, the project icons and the tool plates.
 
 Usage: python build_art.py        (writes everything into assets/)
-The calendar at the bottom of the profile is drawn by build_contributions.py.
+The facts at the bottom of the profile are drawn by build_stats.py.
 The paths in logos.json come from Simple Icons, which are in the public domain (CC0).
 """
 import json
 import math
 import pathlib
 
-from blueprint import (
-    BUILDER_CSS, CELL, COLOURS, DAYS, LEFT, PANEL, PITCH, REST, RIGHT, START, WIDTH,
-    block, floor, lettering, lettering_width, reached, sitter, sprite, walker, waver, word_cells,
+from terminal import (
+    ADVANCE, BAR, COLOURS, PANEL, PHONE, STILL_CSS, WIDE,
+    console, curtain, floor, lettering, person, prompt, sitter, sprite, stride, walker, window, word_cells,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -18,89 +18,107 @@ LOGOS = json.loads((pathlib.Path(__file__).parent / "logos.json").read_text(enco
 
 # --- Header -----------------------------------------------------------------------------------
 
-NAME = ("ALEJANDRO", "HERNÁNDEZ")
-ROLE, PLACE = "Computer Science Engineer", "El Salvador"
-
-SHEET = 350                                   # height of the header
-TOPS = (46, 172)                              # first row of each word, a whole number of blocks apart
-WALL = DAYS * PITCH - (PITCH - CELL)          # height of a word
-FLOORS = tuple(top + WALL + 8 for top in TOPS)
-
-SETS_OFF, WALK = (0.5, 1.1), 4.8              # seconds
-
+NAME, ROLE, PLACE = ("ALEJANDRO", "HERNÁNDEZ"), "Computer Science Engineer", "El Salvador"
+COMMANDS = (                    # things my projects do, typed one after another
+    "count calories from a photo",
+    "test what AI really sees",
+    "lend books from a school library",
+    "order medicine from your phone",
+)
 TINTS = (COLOURS["w"], "#E4EAFF", COLOURS["w"], COLOURS["w"], "#D2DBFD")
 
-HEADER_CSS = BUILDER_CSS + """
-.left,.right,.bob,.arm{animation-iteration-count:17}
-.plan{fill:none;stroke:#8AA0E8;stroke-opacity:.8}
-.laid{animation:lay .45s cubic-bezier(.3,1.6,.5,1) backwards}
-@keyframes lay{from{opacity:0;transform:translateY(-10px)}}
-.walk{visibility:hidden;animation:cross linear backwards,shown linear backwards}
-.rest{animation:hidden linear backwards}
-@keyframes cross{from{transform:translateX(%dpx)}to{transform:translateX(%dpx)}}
-@keyframes shown{from,to{visibility:visible}}@keyframes hidden{from,to{visibility:hidden}}
-.hello{transform-origin:10px -17px;animation:hello .45s ease-in-out 6s 6 alternate}
-@keyframes hello{to{transform:rotate(24deg)}}
-.steam{opacity:.8;animation:steam 1.8s linear 6 backwards;animation-delay:calc(5.4s + var(--puff)*.5s)}
+ENTERED = 1.1                   # seconds until "whoami" is typed and entered
+STEP = 0.36                     # seconds per pair of steps while building
+REACH = 12                      # the hammer lands this far ahead of the feet
+
+HEADER_CSS = """
+.entering{transform:translateX(%(typed).1fpx);animation:enter .4s steps(6) .5s backwards}@keyframes enter{from{transform:none}}
+.entering .cursor{visibility:hidden;animation:shown %(entered)ss}
+.entered{animation:hidden %(entered)ss}.later{animation:hidden %(later).2fs}
+.plan{fill:#fff;fill-opacity:.1}
+.laid{animation:lay .45s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes lay{from{opacity:0;transform:translateY(-8px)}}
+.walk{visibility:hidden;animation:cross linear backwards,shown linear}.rest{animation:hidden linear}
+@keyframes cross{from{transform:translateX(%(start)dpx)}to{transform:translateX(%(rest)dpx)}}
+.arm{transform-origin:4px -17px;animation:swing %(step)ss ease-in-out infinite}
+@keyframes swing{0%%,100%%{transform:rotate(-20deg)}50%%{transform:rotate(55deg)}}
+.left,.right,.bob,.arm{animation-iteration-count:%(steps)d}
+.raised{transform-origin:10px -17px;animation:hello .45s ease-in-out %(later).2fs 6 alternate}@keyframes hello{to{transform:rotate(24deg)}}
+.steam{opacity:.8;animation:steam 1.8s linear 8 backwards;animation-delay:calc(%(later).2fs + var(--puff)*.5s)}
 @keyframes steam{from{opacity:0;transform:translateY(3px)}40%%{opacity:.9}to{opacity:0;transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-""" % (START, REST)
+"""
 
 
-def lay_time(col, row, sets_off):
-    """When a block drops in: as the hammer reaches its column, bottom row first."""
-    return sets_off + WALK * reached(col) + 0.05 * (DAYS - 1 - row)
+def header(screen):
+    wide = screen == WIDE
+    names = (" ".join(NAME),) if wide else NAME
+    about = (f"{ROLE} from {PLACE}",) if wide else (ROLE, f"from {PLACE}")
+    walk = 4.8 if wide else 4.2             # seconds from one side to the other
+    size, pitch, column = screen.size, screen.pitch, screen.size * ADVANCE
 
+    built = screen.left + pitch * (1 + max(col for name in names for col, _ in word_cells(name)))
+    start, rest = screen.left - 20, built + 17
+    y = round(BAR + 2.15 * size)
+    command = screen.left + 2 * column
+    lines = [prompt(screen.left, y, size), lettering("whoami", command, y, size), curtain("whoami", command, y, size, "entering")]
+    plans, wall, crew = [], [], []
 
-def measure(length, label):
-    """A dimension line from a technical drawing: ticks at both ends, the measure in the middle."""
-    middle, gap = length / 2, lettering_width(label, 12) / 2 + 8
-    return (
-        f'<path d="M.5-4V4M0 .5H{middle - gap:.1f}M{middle + gap:.1f} .5H{length}M{length - .5}-4V4" '
-        f'fill="none" stroke="{COLOURS["d"]}"/>' + lettering(label, middle, 5, 12, "m", "middle")
+    top = y + round(1.2 * size)
+    for i, name in enumerate(names):
+        sets_off = ENTERED + 0.1 + 0.5 * (len(names) - 1 - i)
+        for col, row in word_cells(name):
+            x = screen.left + col * pitch
+            place = f'x="{x}" y="{top + row * pitch}" width="{pitch - 1}" height="{pitch - 1}" rx="1"'
+            lands = sets_off + walk * (x + pitch / 2 - REACH - start) / (rest - start) + 0.04 * (6 - row)
+            plans.append(f'<rect class="plan" {place}/>')
+            wall.append(f'<rect class="laid" {place} fill="{TINTS[(col * 7 + row * row * 3) % len(TINTS)]}" style="animation-delay:{lands:.2f}s"/>')
+        ground, done = top + 7 * pitch + 7, sets_off + walk
+        plans.append(floor(ground, screen.width))
+        crew.append(
+            f'<g transform="translate(0 {ground})">'
+            f'<g class="walk" style="animation-delay:{sets_off:.1f}s,{ENTERED}s;animation-duration:{walk}s,{done - ENTERED:.1f}s">{walker()}</g>'
+            f'<g class="rest" style="animation-duration:{done:.1f}s"><g transform="translate({rest} 0)">'
+            f'{person() if i == len(names) - 1 else sitter()}</g></g></g>'
+        )
+        top = ground + 19
+    y = round(ground + 1.9 * size)
+    for i, line in enumerate(about):
+        y += round(1.55 * size) if i else 0
+        plans.append(lettering(line, screen.left, y, size))
+    y += round(2.3 * size)
+    later = ENTERED + 0.1 + 0.5 * (len(names) - 1) + walk + 0.3
+    commands, typing_css = console(COMMANDS, command, y, size, round(later, 2))
+    css = HEADER_CSS % {
+        "typed": 6 * column, "entered": ENTERED, "later": later, "start": start, "rest": rest,
+        "step": STEP, "steps": math.ceil(later / STEP),
+    }
+    return window(
+        screen.width, y + round(1.5 * size), "alejandro@github",
+        f"Alejandro Hernández, {ROLE} from {PLACE}. My projects can {', '.join(COMMANDS[:-1])} and {COMMANDS[-1]}.",
+        "".join(lines) + f'<g class="entered">{"".join(plans)}</g>' + "".join(wall) + "".join(crew)
+        + f'<g class="later">{prompt(screen.left, y, size)}{commands}</g>',
+        css + stride(STEP) + typing_css,
     )
 
 
-def header():
-    wall, crew = [], []
-    for word, top, sets_off in zip(NAME, TOPS, SETS_OFF):
-        wall.append(f'<rect x="{LEFT}" y="{top}" width="{RIGHT - LEFT}" height="{WALL}" fill="url(#year)"/>')
-        for col, row in word_cells(word):
-            tint = TINTS[(col * 7 + row * row * 3) % len(TINTS)]
-            wall.append(block(col, row, top, 'class="plan"'))
-            wall.append(block(col, row, top, (
-                f'class="laid" fill="{tint}" style="animation-delay:{lay_time(col, row, sets_off):.2f}s"'
-            )))
-    for y, sets_off, resting in zip(FLOORS, SETS_OFF, (sitter(), waver())):
-        done = sets_off + WALK
-        crew.append(
-            f'<g transform="translate(0 {y})">'
-            f'<g class="walk" style="animation-delay:{sets_off}s,0s;animation-duration:{WALK}s,{done}s">{walker()}</g>'
-            f'<g class="rest" style="animation-duration:{done}s"><g transform="translate({REST} 0)">{resting}</g></g>'
-            "</g>"
-        )
-    plank, ground = FLOORS
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{SHEET}" viewBox="0 0 {WIDTH} {SHEET}" role="img" aria-labelledby="t d">
-<title id="t">Alejandro Hernández, {ROLE}, {PLACE}</title>
-<desc id="d">On a blueprint, two pixel-art builders lay the blocks that spell Alejandro Hernández. When the name is finished, one waves and the other has a coffee.</desc>
-<style>{HEADER_CSS}</style>
-<defs><pattern id="year" x="{LEFT}" y="{TOPS[0]}" width="{PITCH}" height="{PITCH}" patternUnits="userSpaceOnUse"><rect width="{CELL}" height="{CELL}" rx="2" fill="#fff" fill-opacity=".055"/></pattern></defs>
-<rect width="{WIDTH}" height="{SHEET}" rx="6" fill="{PANEL}"/>
-<g transform="translate({LEFT} 24)">{measure(RIGHT - LEFT, "53 weeks")}</g>
-<g transform="translate(16 {TOPS[0] + WALL}) rotate(-90)">{measure(WALL, "7 days")}</g>
-{"".join(wall)}
-<path d="M12 {plank}V{ground}M{WIDTH - 12} {plank}V{ground}" stroke="{COLOURS["d"]}" stroke-width="2"/>
-{floor(plank, "t", 4)}{floor(ground, "m", 2)}
-{"".join(crew)}
-{lettering(ROLE, LEFT, ground + 44, 32)}
-{lettering(PLACE, RIGHT, ground + 44, 32, "l", "end")}
-</svg>
-'''
+# --- Section titles ---------------------------------------------------------------------------
+
+SECTIONS = ("projects", "tools", "stats")
+
+
+def chip(word):
+    """A section title that looks like a command."""
+    column = 19 * ADVANCE
+    width = math.ceil(28 + (2 + len(word)) * column)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="36" viewBox="0 0 {width} 36">'
+        f'<rect width="{width}" height="36" rx="6" fill="{PANEL}"/>'
+        f'{prompt(14, 24.5, 19)}{lettering(word, 14 + 2 * column, 24.5, 19)}</svg>\n'
+    )
 
 
 # --- Project icons ----------------------------------------------------------------------------
 
-PROJECTS = {
+PROJECTS = {        # in the order of the README, because the icons take turns to move
     "nutrivision": (
         "ww............ww",
         "w..............w",
@@ -155,42 +173,6 @@ PROJECTS = {
         ".t............t.",
         "................",
     ),
-    "toolkit": (
-        "................",
-        "................",
-        ".....llllll.....",
-        "....ll....ll....",
-        "....ll....ll....",
-        ".oooooooooooooo.",
-        "oooooooooooooooo",
-        "oooooooooooooooo",
-        "nnnnnnyyyynnnnnn",
-        "oooooooyyooooooo",
-        "oooooooooooooooo",
-        "oooooooooooooooo",
-        "oooooooooooooooo",
-        ".oooooooooooooo.",
-        "................",
-        "................",
-    ),
-    "shield": (
-        "................",
-        ".......ww.......",
-        ".....wwddww.....",
-        "..wwwddddddwww..",
-        "..wddddddddddw..",
-        "..wddddyyddddw..",
-        "..wdddyyyydddw..",
-        "..wdddyyyydddw..",
-        "..wddddyyddddw..",
-        "...wdddyydddw...",
-        "...wdddyydddw...",
-        "....wddddddw....",
-        ".....wddddw.....",
-        "......wddw......",
-        ".......ww.......",
-        "................",
-    ),
     "medicine": (
         "................",
         "..........ooo...",
@@ -209,20 +191,99 @@ PROJECTS = {
         "...www..........",
         "................",
     ),
+    "shield": (
+        "................",
+        ".......ww.......",
+        ".....wwddww.....",
+        "..wwwddddddwww..",
+        "..wddddddddddw..",
+        "..wdddddddyydw..",
+        "..wddddddyyddw..",
+        "..wdyyddyydddw..",
+        "..wddyyyyddddw..",
+        "...wddyyddddw...",
+        "...wddddddddw...",
+        "....wddddddw....",
+        ".....wddddw.....",
+        "......wddw......",
+        ".......ww.......",
+        "................",
+    ),
+    "toolkit": (
+        "................",
+        "................",
+        ".....llllll.....",
+        "....ll....ll....",
+        "....ll....ll....",
+        ".oooooooooooooo.",
+        "oooooooooooooooo",
+        "oooooooooooooooo",
+        "nnnnnnyyyynnnnnn",
+        "oooooooyyooooooo",
+        "oooooooooooooooo",
+        "oooooooooooooooo",
+        "oooooooooooooooo",
+        ".oooooooooooooo.",
+        "................",
+        "................",
+    ),
 }
 
+# The pixels of each icon that move, and how many columns and rows they shift. None makes them blink.
+MOVES = {
+    "nutrivision": [        # the camera frame focuses on the apple
+        (lambda row, col, ch: ch == "w" and row < 8 and col < 8, (1, 1)),
+        (lambda row, col, ch: ch == "w" and row < 8 and col > 7, (-1, 1)),
+        (lambda row, col, ch: ch == "w" and row > 7 and col < 8, (1, -1)),
+        (lambda row, col, ch: ch == "w" and row > 7 and col > 7, (-1, -1)),
+    ],
+    "galaxy": [(lambda row, col, ch: ch == "d" or ch == "w" and row in (1, 14), None)],     # stars twinkle
+    "library": [(lambda row, col, ch: 5 <= row <= 12 and col in (7, 8), (0, -2))],           # someone takes a book
+    "medicine": [(lambda row, col, ch: ch in "oe", (1, -1))],                                # the capsule opens
+    "shield": [(lambda row, col, ch: ch == "y", None)],                                      # the check mark glints
+    "toolkit": [(lambda row, col, ch: row < 8, (0, -1))],                                    # the lid lifts
+}
+TURN = 2                # seconds each icon has before the next one moves
+ICON_CSS = f"""
+.shift{{animation:shift {TURN * len(PROJECTS)}s ease-in-out infinite}}
+@keyframes shift{{0%,11%,to{{transform:none}}3%,8%{{transform:translate(var(--x),var(--y))}}}}
+.blink{{animation:blink {TURN * len(PROJECTS)}s ease-in-out infinite}}
+@keyframes blink{{0%,5.5%,11%,to{{opacity:1}}2.5%,8%{{opacity:.15}}}}
+{STILL_CSS}"""
 
-def icon(art):
+
+def pieces(name):
+    """Split an icon into the part that stays still and the parts that move."""
+    art, moves = PROJECTS[name], MOVES[name]
+
+    def owner(row, col):
+        ch = art[row][col]
+        return next((i for i, (chosen, _) in enumerate(moves) if ch != "." and chosen(row, col, ch)), None)
+
+    def layer(wanted):
+        return tuple("".join(ch if owner(row, col) == wanted else "." for col, ch in enumerate(line)) for row, line in enumerate(art))
+
+    return layer(None), [(layer(i), shift) for i, (_, shift) in enumerate(moves)]
+
+
+def icon(name):
+    still, moving = pieces(name)
+    delay = f"animation-delay:{1 + TURN * list(PROJECTS).index(name)}s"
+    parts = "".join(
+        (f'<g class="shift" style="--x:{4 * shift[0]}px;--y:{4 * shift[1]}px;{delay}">' if shift else f'<g class="blink" style="{delay}">')
+        + sprite(art, px=4, x=4, y=4) + "</g>"
+        for art, shift in moving
+    )
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><style>{ICON_CSS}</style>'
         f'<rect width="72" height="72" rx="6" fill="{PANEL}"/>'
-        f'<g shape-rendering="crispEdges">{sprite(art, px=4, x=4, y=4)}</g></svg>\n'
+        f'<g shape-rendering="crispEdges">{sprite(still, px=4, x=4, y=4)}{parts}</g></svg>\n'
     )
 
 
 # --- Tool plates ------------------------------------------------------------------------------
 
-LABEL_X, LABEL_SIZE = 33, 15
+LABEL_X, LABEL_SIZE = 33, 14
 TOOLS = (       # (name in logos.json, what the plate says)
     ("python", "Python"), ("pytorch", "PyTorch"), ("tensorflow", "TensorFlow"),
     ("scikitlearn", "scikit-learn"), ("opencv", "OpenCV"), ("pandas", "pandas"),
@@ -235,19 +296,20 @@ TOOLS = (       # (name in logos.json, what the plate says)
 
 
 def plate(logo, label):
-    width = math.ceil(LABEL_X + lettering_width(label, LABEL_SIZE) + 11)
+    width = math.ceil(LABEL_X + len(label) * LABEL_SIZE * ADVANCE + 11)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="30" viewBox="0 0 {width} 30">'
         f'<rect width="{width}" height="30" rx="4" fill="{PANEL}"/>'
         f'<path transform="translate(10 7.5) scale(.625)" fill="{COLOURS["l"]}" d="{LOGOS[logo]}"/>'
-        f'{lettering(label, LABEL_X, 20.5, LABEL_SIZE)}</svg>\n'
+        f'{lettering(label, LABEL_X, 20, LABEL_SIZE)}</svg>\n'
     )
 
 
 def write(folder):
     """Write every drawing under `folder` and return the files written."""
-    drawings = {"header.svg": header()}
-    drawings |= {f"projects/{name}.svg": icon(art) for name, art in PROJECTS.items()}
+    drawings = {"header.svg": header(WIDE), "header-phone.svg": header(PHONE)}
+    drawings |= {f"sections/{word}.svg": chip(word) for word in SECTIONS}
+    drawings |= {f"projects/{name}.svg": icon(name) for name in PROJECTS}
     drawings |= {f"tools/{logo}.svg": plate(logo, label) for logo, label in TOOLS}
     for name, svg in drawings.items():
         file = folder / name

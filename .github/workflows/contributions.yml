@@ -1,4 +1,4 @@
-name: Build contribution animation
+name: Update the facts on my profile
 
 on:
   schedule:
@@ -21,10 +21,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Render the builder SVG from the contribution calendar
+      - name: Count and draw
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python .github/scripts/build_contributions.py "${{ github.repository_owner }}" dist/contribution-builder.svg
+        run: python .github/scripts/build_stats.py "${{ github.repository_owner }}" dist
 
       - name: Publish to the output branch
         uses: crazy-max/ghaction-github-pages@v4
