@@ -1,9 +1,11 @@
 """Run with: python -m unittest discover .github/scripts"""
 import datetime
+import io
 import pathlib
 import re
 import tempfile
 import unittest
+import unittest.mock
 import xml.etree.ElementTree as ET
 
 import build_art
@@ -198,6 +200,13 @@ class Counting(unittest.TestCase):
         }
         names = {"AleH14": "Alejandro Hernández", "my-other-account": "alejandro hernandez", "ana": "Ana", "luis": None}
         self.assertEqual(({"ana", "luis"}, 2), build_stats.teammates(projects, "AleH14", names))
+
+
+class AskingGitHub(unittest.TestCase):
+    def test_days_are_counted_in_my_time_zone(self):
+        with unittest.mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"{}")) as urlopen:
+            build_stats.ask("graphql", "token", {"query": ""})
+        self.assertEqual("America/El_Salvador", urlopen.call_args[0][0].get_header("Time-zone"))
 
 
 class Sentences(unittest.TestCase):

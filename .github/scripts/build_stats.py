@@ -32,6 +32,9 @@ YEAR = """y{0}: contributionsCollection(from: "{0}-01-01T00:00:00Z", to: "{0}-12
 }}"""
 
 
+HOME = "America/El_Salvador"    # a day ends at my midnight. The workflow's own clock would cut evenings off and break streaks.
+
+
 class Facts(NamedTuple):
     people: int         # who have built projects with me
     shared: int         # projects of mine that others worked on too
@@ -89,7 +92,10 @@ def ask(path, token, body=None):
     request = urllib.request.Request(
         f"https://api.github.com/{path}",
         data=json.dumps(body).encode() if body else None,
-        headers={"Authorization": f"bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "profile-stats"},
+        headers={
+            "Authorization": f"bearer {token}", "Accept": "application/vnd.github+json",
+            "Time-Zone": HOME, "User-Agent": "profile-stats",
+        },
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.loads(response.read() or "null")
